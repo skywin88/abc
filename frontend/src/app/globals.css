@@ -1,0 +1,880 @@
+@import "tailwindcss";
+@import "./lucian-tokens.css";
+
+/*
+ * Bang mau Dark Cinematic OTT (tham khao giao dien D:\an huy dj\pro + Lucian UX/UI):
+ * nen obsidian sau (#06070B), be mat kin mo (#12141C), vien manh, diem nhan vang am (#C9A45C).
+ * Van ho tro html.light khi nguoi dung chuyen giao dien trong Ho so.
+ */
+:root {
+  --canvas: #06070b;
+  --surface: #12141c;
+  --surface-hover: #1b1e28;
+  --surface-strong: #262a37;
+  --border: rgba(255, 255, 255, 0.09);
+  --fg: #f4f0e8;
+  --muted: #9a968c;
+  --brand: #c9a45c;
+  --brand-fg: #14161b;
+  --chip: rgba(255, 255, 255, 0.07);
+  --chip-hover: rgba(255, 255, 255, 0.14);
+  --chip-active: #c9a45c;
+  --chip-active-fg: #14161b;
+  --skeleton: #181b25;
+  --overlay: rgba(6, 7, 11, 0.84);
+
+  /* Map token Lucian --ux-* vao he thong mau cua RapPhim. */
+  --ux-page: var(--canvas);
+  --ux-surface: var(--surface);
+  --ux-surface-2: var(--surface-hover);
+  --ux-surface-3: var(--surface-strong);
+  --ux-ink: var(--fg);
+  --ux-ink-2: rgba(244, 240, 232, 0.72);
+  --ux-ink-3: var(--muted);
+  --ux-line: var(--border);
+  --ux-line-2: rgba(255, 255, 255, 0.16);
+  --ux-accent: var(--brand);
+  --ux-accent-2: #f59e0b;
+  --ux-accent-soft: rgba(201, 164, 92, 0.16);
+  --ux-accent-ink: var(--brand-fg);
+  --ux-grad: linear-gradient(120deg, #c9a45c, #f59e0b 60%, #fde68a);
+}
+
+html.light {
+  --canvas: #f6f3ec;
+  --surface: #ffffff;
+  --surface-hover: #efeadf;
+  --surface-strong: #e4ddd0;
+  --border: #d9d2c3;
+  --fg: #1f1c17;
+  --muted: #6b6457;
+  --brand: #8a6a2f;
+  --brand-fg: #ffffff;
+  --chip: #efeadf;
+  --chip-hover: #e4ddd0;
+  --chip-active: #8a6a2f;
+  --chip-active-fg: #ffffff;
+  --skeleton: #e4ddd0;
+  --overlay: rgba(20, 22, 27, 0.72);
+
+  --ux-page: var(--canvas);
+  --ux-surface: var(--surface);
+  --ux-surface-2: var(--surface-hover);
+  --ux-surface-3: var(--surface-strong);
+  --ux-ink: var(--fg);
+  --ux-ink-2: rgba(31, 28, 23, 0.72);
+  --ux-ink-3: var(--muted);
+  --ux-line: var(--border);
+  --ux-line-2: rgba(31, 28, 23, 0.16);
+  --ux-accent: var(--brand);
+  --ux-accent-2: #b78a3a;
+  --ux-accent-soft: rgba(138, 106, 47, 0.14);
+  --ux-accent-ink: var(--brand-fg);
+  --ux-grad: linear-gradient(120deg, #8a6a2f, #c9a45c 65%, #e5c687);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-strong: var(--surface-strong);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-fg: var(--brand-fg);
+  --color-chip: var(--chip);
+  --color-chip-hover: var(--chip-hover);
+  --color-chip-active: var(--chip-active);
+  --color-chip-active-fg: var(--chip-active-fg);
+  --color-skeleton: var(--skeleton);
+
+  --font-sans: var(--font-be-vietnam), "Segoe UI", Arial, sans-serif;
+  --font-serif: var(--font-editorial), Georgia, serif;
+
+  --spacing-masthead: 56px;
+  --spacing-sidebar: 244px;
+  --spacing-rail: 72px;
+
+  /* Man hinh rat rong van giu the phim o kich thuoc de nhin. */
+  --breakpoint-3xl: 1920px;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--canvas);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.ux {
+  font-family: inherit;
+}
+
+/* Thanh cuon manh, mau toi. */
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-strong) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--surface-strong);
+    border-radius: 999px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/*
+ * Nut doi giao dien: doi icon bang CSS chu khong bang state React.
+ * Nho vay HTML render tren server va tren client luon giong nhau, khong bi
+ * canh bao hydrate du script trong <head> da doi class truoc do.
+ */
+.icon-when-dark {
+  display: block;
+}
+
+.icon-when-light {
+  display: none;
+}
+
+html.light .icon-when-dark {
+  display: none;
+}
+
+html.light .icon-when-light {
+  display: block;
+}
+
+/*
+ * Nut luu phim: hai trang thai dung chung mot cay DOM, CSS chon phan nao hien
+ * dua tren thuoc tinh data-saved. Giu markup giong nhau giua server va client.
+ */
+[data-saved="true"] .save-outline,
+[data-saved="false"] .save-filled {
+  display: none;
+}
+
+/* Dai chip cuon ngang: an thanh cuon nhung van keo duoc. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cat tieu de sau 2 dong nhu tieu de video tren YouTube. */
+.line-clamp-2-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Lucian UX/UI Prompt #040 - Expanding side rail (frosted glass khi idle va mo rong) */
+.u040-rail {
+  width: 72px;
+  background: linear-gradient(
+    180deg,
+    rgba(28, 32, 46, 0.54) 0%,
+    rgba(15, 17, 25, 0.44) 55%,
+    rgba(22, 25, 36, 0.54) 100%
+  );
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    12px 0 36px -14px rgba(0, 0, 0, 0.55);
+  transition:
+    width 0.45s var(--ux-spring),
+    background 0.25s var(--ux-ease),
+    border-color 0.25s var(--ux-ease),
+    box-shadow 0.25s var(--ux-ease);
+}
+
+.u040-rail::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.015) 36%,
+    transparent 68%
+  );
+}
+
+.u040-rail:hover,
+.u040-rail:has(:focus-visible),
+.u040-rail.is-pinned {
+  width: 244px;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 25, 36, 0.86) 0%,
+    rgba(16, 18, 26, 0.82) 100%
+  );
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border-right-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    20px 0 48px -12px rgba(0, 0, 0, 0.75);
+}
+
+html.light .u040-rail {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.66) 0%,
+    rgba(246, 243, 236, 0.52) 100%
+  );
+  border-right: 1px solid rgba(31, 28, 23, 0.12);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.75),
+    10px 0 28px -14px rgba(31, 28, 23, 0.14);
+}
+
+html.light .u040-rail::before {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.1) 40%,
+    transparent 70%
+  );
+}
+
+html.light .u040-rail:hover,
+html.light .u040-rail:has(:focus-visible),
+html.light .u040-rail.is-pinned {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(246, 243, 236, 0.86) 100%
+  );
+  border-right-color: rgba(31, 28, 23, 0.16);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.85),
+    18px 0 42px -12px rgba(31, 28, 23, 0.18);
+}
+
+.u040-label {
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.2s var(--ux-ease), transform 0.35s var(--ux-spring);
+}
+
+.u040-rail:hover .u040-label,
+.u040-rail:has(:focus-visible) .u040-label,
+.u040-rail.is-pinned .u040-label {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: calc(40ms + var(--i, 0) * 24ms);
+}
+
+/* Lucian UX/UI Prompt #022 - Heart burst like */
+@keyframes u022-beat {
+  0% {
+    transform: scale(1);
+  }
+  18% {
+    transform: scale(0.72);
+  }
+  48% {
+    transform: scale(1.26);
+  }
+  70% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes u022-ring {
+  0% {
+    transform: scale(0.3);
+    opacity: 1;
+    border-width: 10px;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+    border-width: 0;
+  }
+}
+
+@keyframes u022-fly {
+  0% {
+    opacity: 1;
+    transform: translate(0, -18px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -34px) scale(0.2);
+  }
+}
+
+.u022-pop .u022-heart {
+  animation: u022-beat 0.65s var(--ux-ease);
+}
+
+.u022-pop .u022-ring {
+  animation: u022-ring 0.55s var(--ux-ease) 0.08s;
+}
+
+.u022-pop .u022-dot i {
+  animation: u022-fly 0.65s var(--ux-ease) 0.14s;
+}
+
+/* Noi dung mo ta phim tu nguon co the chua the HTML. */
+.movie-content p {
+  margin-bottom: 0.75rem;
+}
+
+.movie-content a {
+  color: var(--fg);
+  text-decoration: underline;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--skeleton);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: shimmer 1.6s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}
+
+/*
+ * Thong bao trong trinh phat: truot len khi hien, mo dan khi bien mat. Khong dung
+ * `display` de an vi nhu vay se nhay cai mot, khong kip nhin thay nut hoan tac.
+ */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+.player-toast {
+  animation: toast-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.player-toast-leaving {
+  animation: toast-out 220ms ease-in both;
+}
+
+/* Vach dem nguoc cho biet thong bao sap tat, de nguoi dung kip bam hoan tac. */
+@keyframes toast-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.player-toast-bar {
+  transform-origin: left center;
+  animation: toast-countdown linear both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-toast,
+  .player-toast-leaving,
+  .player-toast-bar {
+    animation: none;
+  }
+}
+
+/*
+ * Hieu ung kieu YouTube moi cho trinh phat: cai chop tron o giua khi phat/dung,
+ * vong toa khi bam hai lan de tua, va bang cai dat mo ra muot.
+ */
+
+/* Chop tron o giua khi bam phat / tam dung. */
+@keyframes player-flash {
+  from {
+    opacity: 0.9;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+.player-flash {
+  animation: player-flash 500ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* Nen mo dan phia nua man khi bam hai lan de tua nhanh. */
+@keyframes player-ripple {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.player-ripple {
+  animation: player-ripple 500ms ease-out both;
+}
+
+/* Ba mui ten nhap nhay lan luot, giong nut tua cua YouTube tren dien thoai. */
+@keyframes player-chevron {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.player-chevron > * {
+  animation: player-chevron 700ms ease-in-out infinite;
+}
+.player-chevron > :nth-child(2) {
+  animation-delay: 130ms;
+}
+.player-chevron > :nth-child(3) {
+  animation-delay: 260ms;
+}
+
+/* Bang cai dat / menu bat len tu nut banh rang. */
+@keyframes player-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.player-menu {
+  transform-origin: bottom right;
+  animation: player-menu-in 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-flash,
+  .player-ripple,
+  .player-chevron > *,
+  .player-menu,
+  .ad-glow-pulse,
+  .ad-glow-pulse::after,
+  .ad-shimmer::after,
+  .ad-shake {
+    animation: none;
+  }
+}
+
+/* Hieu ung quang cao chuyen doi tu D:\an huy dj\pro */
+@keyframes adGlowPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 164, 92, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 22px 2px rgba(201, 164, 92, 0.45);
+  }
+}
+.ad-glow-pulse {
+  animation: adGlowPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes adShimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+.ad-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.ad-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  pointer-events: none;
+  animation: adShimmerSweep 4.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes adVibrateShake {
+  0%,
+  88%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  91% {
+    transform: translate3d(-2px, 0, 0);
+  }
+  94% {
+    transform: translate3d(2px, 0, 0);
+  }
+  97% {
+    transform: translate3d(-1px, 0, 0);
+  }
+}
+.ad-shake {
+  animation: adVibrateShake 4.2s ease-in-out infinite;
+}
+
+.ad-hover-zoom {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ad-hover-zoom:hover {
+  transform: scale(1.025);
+}
+
+/* Netflix-style hover preview card pop */
+@keyframes movie-preview-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.movie-preview-card {
+  animation: movie-preview-pop 210ms var(--ux-spring, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
+}
+
+/* Lucian UX/UI Prompt #039 - Sliding pill tabs */
+.u039-tabs {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--ux-surface);
+  box-shadow: 0 0 0 1px var(--ux-line);
+  overflow-x: auto;
+}
+
+.u039-pill {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: var(--w, 84px);
+  border-radius: 999px;
+  background: var(--ux-ink);
+  transform: translateX(var(--x, 4px));
+  box-shadow: 0 8px 16px -10px var(--ux-shadow-strong);
+  transition: transform 0.48s var(--ux-spring), width 0.48s var(--ux-spring);
+}
+
+.u039-tab {
+  position: relative;
+  z-index: 1;
+  height: 36px;
+  border: 0;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ux-ink-2);
+  white-space: nowrap;
+  transition: color 0.3s var(--ux-ease);
+}
+
+.u039-tab[aria-selected="true"] {
+  color: var(--ux-page);
+}
+
+.u039-tab:focus-visible {
+  outline: 2px solid var(--ux-accent);
+  outline-offset: 2px;
+}
+
+/* Lucian UX/UI Prompt #420 - Category showcase tiles */
+.u420-tile {
+  transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), border-color 0.3s var(--ux-ease),
+    box-shadow 0.35s var(--ux-ease);
+}
+
+.u420-tile:hover,
+.u420-tile:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 1px var(--ux-line-2), 0 18px 34px -18px var(--ux-shadow-strong);
+}
+
+.u420-tile:hover .u420-ic,
+.u420-tile:focus-visible .u420-ic {
+  transform: scale(1.12) rotate(-4deg);
+  transition: transform 0.45s var(--ux-spring);
+}
+
+/* Lucian UX/UI Prompt #061 - Gallery zoom tile */
+.u061-tile {
+  transition: transform 0.35s var(--ux-spring), border-color 0.25s var(--ux-ease);
+}
+
+.u061-tile:hover {
+  transform: scale(0.975);
+}
+
+/* Lucian UX/UI Prompt #418 - Footer animated link underline & social icon spring */
+.u418-so a,
+.u418-so button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--ux-ink-3);
+  transition: transform 0.5s cubic-bezier(0.3, 1.9, 0.5, 1), color 0.25s, background-color 0.25s;
+}
+
+.u418-so a:hover,
+.u418-so button:hover {
+  transform: translateY(-3px) scale(1.14);
+  background: var(--ux-surface-2);
+  color: var(--b, var(--ux-ink));
+}
+
+.u418-so a:active,
+.u418-so button:active {
+  transform: scale(0.9);
+}
+
+.u418-so .fb {
+  --b: #1877f2;
+}
+
+.u418-so .yt {
+  --b: #ff0000;
+}
+
+.u418-so .tg {
+  --b: #26a5e4;
+}
+
+.u418-so .x {
+  --b: #ffffff;
+}
+
+html.light .u418-so .x {
+  --b: #111111;
+}
+
+.u418-link {
+  position: relative;
+  display: inline-block;
+  color: var(--ux-ink-3);
+  text-decoration: none;
+  transition: color 0.2s var(--ux-ease);
+}
+
+.u418-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: var(--ux-accent);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.35s var(--ux-ease);
+}
+
+.u418-link:hover {
+  color: var(--ux-ink);
+}
+
+.u418-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: 0 50%;
+}
+
+/* Lucian UX/UI Prompt #343 - Rocket back-to-top button */
+.u343-up {
+  background: #f4f0e8;
+  color: #111318;
+  opacity: 0;
+  transform: translateY(18px) scale(0.7);
+  pointer-events: none;
+  box-shadow: 0 12px 24px -10px var(--ux-shadow-strong);
+  transition: opacity 0.28s var(--ux-ease), transform 0.48s var(--ux-spring),
+    background-color 0.2s var(--ux-ease);
+}
+
+html.light .u343-up {
+  background: #ffffff;
+  color: #111318;
+}
+
+.u343-up.is-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.u343-ring {
+  fill: none;
+  stroke: var(--ux-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 26px 26px;
+}
+
+.u343-ar {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.2s;
+}
+
+.u343-rk {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.u343-rk .b {
+  fill: currentColor;
+}
+
+.u343-rk .w {
+  fill: var(--ux-accent);
+}
+
+.u343-rk .f {
+  fill: #ff922b;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.u343-up.is-flying .u343-ar {
+  opacity: 0;
+}
+
+.u343-up.is-flying .u343-rk {
+  opacity: 1;
+}
+
+.u343-up.is-flying .u343-rk .f {
+  animation: u343-fl 0.12s linear infinite alternate;
+}
+
+@keyframes u343-fl {
+  to {
+    transform: scaleY(1.6);
+  }
+}
+
+/* Lucian UX/UI Prompt #041 - Mobile floating bottom navigation pill */
+.mobile-bottom-pill {
+  box-shadow: 0 18px 36px -14px var(--ux-shadow-strong), 0 0 0 1px var(--ux-line);
+}
+
+.u041-item {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: color 0.22s var(--ux-ease), background-color 0.22s var(--ux-ease);
+}
+
+.u041-icon {
+  transition: transform 0.38s var(--ux-spring);
+}
+
+.u041-item[data-active="true"] .u041-icon {
+  transform: translateY(-2px) scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u040-rail,
+  .u040-label,
+  .movie-preview-card,
+  .u039-pill,
+  .u039-tab,
+  .u420-tile,
+  .u420-ic,
+  .u061-tile,
+  .u418-so a,
+  .u418-so button,
+  .u418-link::after,
+  .u343-up,
+  .u343-rk .f,
+  .u041-item,
+  .u041-icon {
+    animation: none !important;
+    transition: none !important;
+  }
+}
